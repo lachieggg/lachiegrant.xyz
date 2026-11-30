@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        // Applied before first paint to avoid a flash of the wrong theme. A
+        // visitor's pick lasts while they click around the site (sessionStorage),
+        // but a refresh goes back to the default. With no pick the server's
+        // DEFAULT_THEME applies: Christmas in December; otherwise, by the
+        // visitor's own clock, blue from 6am and black from 6pm.
+        // The scenes themselves are mounted by src/js/bgthemes.js once the
+        // bundle loads.
+        (function () {
+            var known = ['light', 'matrix', 'dark', 'y2k', 'retro90s', 'xp', 'ubuntu', 'donut', 'christmas'];
+            var dark = ['dark', 'matrix', 'retro90s', 'xp', 'ubuntu', 'donut', 'christmas'];
+            var fallback = '{{ .DefaultTheme }}';
+            {{ if .ThemeByClock }}var hour = new Date().getHours();
+            fallback = hour >= 18 || hour < 6 ? 'dark' : 'light';
+            {{ end }}var theme = fallback;
+            try {
+                localStorage.removeItem('theme'); // picks used to be kept forever
+                var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+                if (nav && nav.type === 'reload') {
+                    sessionStorage.removeItem('theme');
+                } else {
+                    var stored = sessionStorage.getItem('theme');
+                    if (known.indexOf(stored) !== -1) theme = stored;
+                }
+            } catch (e) {}
+            window.__DEFAULT_THEME__ = fallback;
+            var root = document.documentElement;
+            root.setAttribute('data-theme-preset', theme);
+            if (dark.indexOf(theme) !== -1) root.setAttribute('data-theme', 'dark');
+        })();
+    </script>
+    {{ if .FaviconHref }}<link rel="icon" type="image/svg+xml" href="{{ .FaviconHref }}">
+    <link rel="alternate icon" href="/favicon.ico">{{ else }}<link rel="icon" href="/favicon.ico">{{ end }}
+    <link rel="stylesheet" href="/css/bootstrap.min.css?v=4.3.1">
+    <link rel="stylesheet" href="{{ .CSSPath }}">
+    <title>Lachie Grant</title>
+</head>
+
+<body class="index-body">
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Theme"><span aria-hidden="true">🎨</span></button>
+    {{ if eq .HeroMode "animated" }}
+    <!-- Canvas mount only - fixed full-viewport, see .vanta-fixed-bg in
+         public/css/app.css. Site-wide (not home-page-only) so the
+         theme-cycle toggle's "cells" state (src/js/home.js) works
+         consistently from any page - see scripts.html for the init script
+         that actually starts it. -->
+    <div id="vanta-bg" class="vanta-fixed-bg" aria-hidden="true"></div>
+    {{ end }}
+    {{ template "navigation.html" $ }}

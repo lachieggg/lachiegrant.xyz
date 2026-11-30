@@ -1,0 +1,4 @@
+{{ if .HostedLabel }}<div class="hosted text-center">
+	<span class="hosted-badge monospace-text" data-pill-mode="{{ .GameMode }}"{{ if .PillTilt }} data-pill-tilt="on"{{ end }}><b>{{ .HostedLabel }}</b>
+	<img id="logo-img" class="logo-img" src="{{ .HostedLogo }}" width="20" height="20" alt="{{ .HostedLogoAlt }}"></span>
+</div>{{ end }}

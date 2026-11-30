@@ -1,0 +1,48 @@
+# End-to-end test stack: Caddy (TLS) -> nginx -> the Go app, the same shape as
+# production, on a private network and localhost-only ports. Run it through
+# ./run.sh (or `make e2e`), which builds it, runs every check and tears it down.
+name: lachiegrant-e2e
+
+services:
+  app:
+    build:
+      context: ../..
+      args:
+        - ALPINE_REPO=http://dl-cdn.alpinelinux.org/alpine/edge/community
+    volumes:
+      - ../..:/app
+      # Fixed test settings, so a developer's own .env can't change the results.
+      - ./app.env:/app/.env:ro
+    networks: [e2e]
+
+  webserver:
+    image: nginx:latest
+    environment:
+      - ALLOWED_HOSTS=lachiegrant.xyz www.lachiegrant.xyz
+    command: /bin/sh -c "envsubst '$$ALLOWED_HOSTS' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf && exec nginx -g 'daemon off;'"
+    volumes:
+      # run.sh writes this copy of nginx/nginx.conf.template (minus optional includes).
+      - ./.work/nginx.conf.template:/etc/nginx/nginx.conf.template:ro
+      - ../../nginx/bots.conf:/etc/nginx/bots.conf:ro
+      - ../../public:/etc/nginx/html/public:ro
+      - ./.work/logs:/var/log/custom_logs
+    ports:
+      - "127.0.0.1:18080:80" # straight to nginx: the bot and probe rule checks
+    depends_on: [app]
+    networks: [e2e]
+
+  caddy:
+    image: caddy:2.11.7
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    ports:
+      - "127.0.0.1:18443:443" # through TLS, as a visitor sees it
+    depends_on: [webserver]
+    networks: [e2e]
+
+networks:
+  e2e:
+    ipam:
+      config:
+        # nginx trusts CF-Connecting-IP from 172.30.0.0/24 (the proxy's network).
+        - subnet: 172.30.0.0/24

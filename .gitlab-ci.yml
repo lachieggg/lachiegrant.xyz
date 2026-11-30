@@ -1,0 +1,20 @@
+# Go and JS tests on every push. The end-to-end suite (test/e2e/run.sh) runs on
+# GitHub Actions instead: it bind-mounts the checkout into its containers, which
+# GitLab's shared Docker-in-Docker runners can't do. Run it locally with `make e2e`.
+stages: [test]
+
+go:
+  stage: test
+  image: golang:1.26-alpine
+  variables:
+    CGO_ENABLED: "0"
+  script:
+    - go vet ./...
+    - go test ./...
+
+js:
+  stage: test
+  image: node:22-alpine
+  script:
+    - npm install
+    - npm test

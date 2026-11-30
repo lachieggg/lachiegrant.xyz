@@ -1,0 +1,9 @@
+# Claude and ChatGPT may read the site when someone asks them to, or for search.
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: *
+Disallow: /

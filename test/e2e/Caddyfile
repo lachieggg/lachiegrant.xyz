@@ -1,0 +1,12 @@
+# The e2e stack's TLS front door: a throwaway local certificate, then the same
+# proxying as production (Caddy sets CF-Connecting-IP to the real client).
+{
+	local_certs
+	skip_install_trust
+}
+
+lachiegrant.xyz, www.lachiegrant.xyz {
+	reverse_proxy webserver:80 {
+		header_up CF-Connecting-IP {remote_host}
+	}
+}

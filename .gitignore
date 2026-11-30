@@ -1,0 +1,40 @@
+# Binary
+app
+bin/
+
+# Environment
+.env
+
+# Mac OS
+.DS_Store
+
+# Log & Test files
+*.log
+*.test
+*.out
+coverage.html
+coverage.out 
+
+# Generated
+**/generated/*.js
+
+# Node
+node_modules
+package-lock.json
+
+# Diffs
+out
+diff
+
+# Build output
+dist/
+
+# Content-hashed CSS published at startup by publishVersionedCSS()
+# (src/assets.go) - generated from public/css/app.css, never hand-edited.
+public/css/app.*.css
+
+# Blog posts are all rights reserved and kept out of this repo: never commit them.
+src/templates/blog/
+
+# e2e test scratch (generated nginx config, access log)
+test/e2e/.work/
